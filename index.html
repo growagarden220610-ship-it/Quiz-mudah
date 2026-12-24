@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Awas Kejebak!</title>
+<meta name="claude:search" content="Kuis tebak-tebakan menjebak berbahasa Indonesia. Pemain memilih jawaban, melihat penjelasan jebakannya, dan mendapat skor dengan tiga nyawa.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap');
+:root{color-scheme:light;--bg:#ffd93d;--card:#fff;--ink:#22163f;--ok:#b9f2c4;--no:#ffc2c2;--btn:#4b2bd6;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1b1233;--card:#2b1f4d;--ink:#fff3c4;--ok:#1d6b3a;--no:#8c2f3d;--btn:#ffd93d;--on:#22163f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1b1233;--card:#2b1f4d;--ink:#fff3c4;--ok:#1d6b3a;--no:#8c2f3d;--btn:#ffd93d;--on:#22163f}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 'Baloo 2',system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:20px}
+h1{font-size:40px;line-height:1.1;margin:0 0 8px}
+.top{display:flex;justify-content:space-between}
+h2{font-size:24px}
+input{box-sizing:border-box;width:100%;padding:14px;font:inherit;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:14px}
+button{display:block;width:100%;margin:10px 0;padding:14px;font:inherit;text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+button:disabled{cursor:default;box-shadow:none}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+button.go{background:var(--btn);color:var(--on);text-align:center;font-weight:800}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+// [pertanyaan, pilihan, indeks benar, penjelasan]
+const Q=[
+["Kamu ikut lomba lari dan menyalip orang di posisi kedua. Sekarang kamu posisi berapa?",["Pertama","Kedua","Ketiga"],1,"Kamu menggantikan posisinya, jadi kedua."],
+["Bulan apa yang punya 28 hari?",["Februari","Semua bulan","Tidak ada"],1,"Semua bulan punya paling sedikit 28 hari."],
+["Ada 5 apel, kamu ambil 3. Berapa apel yang kamu punya?",["2","3","5"],1,"Yang kamu ambil 3, itu yang kamu punya."],
+["Mana lebih berat, 1 kg kapas atau 1 kg besi?",["Besi","Kapas","Sama berat"],2,"Dua-duanya 1 kg."],
+["Ayah Budi punya 3 anak: Satu, Dua, dan …?",["Tiga","Budi","Empat"],1,"Ini ayahnya Budi, jadi anak ketiganya Budi."],
+["Seekor ayam jantan bertelur di puncak atap. Telurnya jatuh ke mana?",["Ke kiri","Ke kanan","Tidak ada telur"],2,"Ayam jantan tidak bertelur."],
+["Apa yang makin diisi makin ringan?",["Balon gas helium","Ember","Tas sekolah"],0,"Gas helium membuat balon terangkat."],
+["Berapa kali angka 10 bisa dikurangi dari 100?",["10 kali","1 kali","Tidak bisa"],1,"Setelah sekali, angkanya sudah 90, bukan 100 lagi."],
+["Dokter memberi 3 pil, diminum satu tiap setengah jam. Berapa lama sampai pilnya habis?",["1 jam","1,5 jam","3 jam"],0,"Pil pertama langsung diminum, lalu menit ke-30 dan ke-60."],
+["Petani punya 17 domba. Semua mati kecuali 9. Berapa yang masih hidup?",["8","9","17"],1,"Kecuali 9 berarti 9 masih hidup."],
+["Kereta listrik melaju ke utara, angin bertiup ke selatan. Asapnya ke mana?",["Ke selatan","Ke utara","Tidak ada asap"],2,"Kereta listrik tidak mengeluarkan asap."],
+["Apa yang harus dipecahkan dulu sebelum bisa dimasak jadi dadar?",["Rekor","Telur","Masalah"],1,"Dadar butuh telur yang sudah dipecahkan."],
+["Di ruangan gelap ada lilin, lampu minyak, dan sebatang korek. Mana yang kamu nyalakan dulu?",["Lilin","Lampu minyak","Korek"],2,"Tanpa menyalakan korek, yang lain tidak bisa menyala."],
+["30 dibagi setengah, lalu ditambah 10. Hasilnya?",["25","70","50"],1,"Dibagi setengah sama dengan dikali 2: 60 + 10 = 70."],
+["Apa yang punya leher tapi tidak punya kepala?",["Botol","Ular","Jerapah"],0,"Botol punya leher, tapi tidak punya kepala."]];
+const S=[
+["Raket dan bola harganya Rp11.000. Raket lebih mahal Rp10.000 dari bola. Berapa harga bola?",["Rp1.000","Rp500","Rp100"],1,"Bola Rp500, raket Rp10.500."],
+["Teratai di kolam berlipat dua tiap hari dan penuh di hari ke-30. Kapan kolam setengah penuh?",["Hari ke-15","Hari ke-29","Hari ke-20"],1,"Sehari sebelum penuh."],
+["5 mesin membuat 5 barang dalam 5 menit. 100 mesin membuat 100 barang dalam berapa menit?",["100 menit","20 menit","5 menit"],2,"Tiap mesin membuat 1 barang dalam 5 menit."],
+["Siput ada di dasar sumur 10 meter. Siang naik 3 m, malam turun 2 m. Hari ke berapa sampai atas?",["Hari ke-10","Hari ke-8","Hari ke-7"],1,"Di hari ke-8 ia naik dari 7 m ke 10 m."],
+["Apakah kamu sudah imo??",["Sudah","Belum"],-1,"Jawaban jujur selalu dapat poin."],
+["Ada 6 saudara perempuan, masing-masing punya 1 saudara laki-laki. Berapa jumlah anaknya?",["12","7","6"],1,"Saudara laki-lakinya orang yang sama."],
+["Jam berdentang 6 kali dalam 5 detik. Berapa detik untuk 12 kali?",["10 detik","11 detik","12 detik"],1,"Yang dihitung jedanya: 11 jeda, masing-masing 1 detik."],
+["Kalau kemarin lusa hari Kamis, besok lusa hari apa?",["Minggu","Senin","Selasa"],1,"Hari ini Sabtu, jadi besok lusa Senin."],
+["Harga naik 50% lalu turun 50%. Hasil akhirnya?",["Kembali semula","Turun 25%","Naik 25%"],1,"100 jadi 150, lalu jadi 75."],
+["8 orang saling berjabat tangan, tiap pasang sekali. Berapa jabat tangan?",["56","28","16"],1,"8 x 7 dibagi 2 = 28."]];
+const M=[
+["Ibu kota Indonesia yang ada Monas-nya?",["Bandung","Jakarta","Surabaya"],1,"Monas ada di Jakarta."],
+["5 + 7 = ?",["12","11","13"],0,"5 + 7 = 12."],
+["Hewan apa yang bunyinya \"meong\"?",["Anjing","Kucing","Ayam"],1,"Meong itu kucing."],
+["Warna bendera Indonesia?",["Merah putih","Biru putih","Merah kuning"],0,"Sang Saka Merah Putih."],
+["Satu minggu ada berapa hari?",["5","6","7"],2,"Senin sampai Minggu ada 7."],
+["Matahari terbit dari arah?",["Barat","Timur","Utara"],1,"Terbit di timur, tenggelam di barat."],
+["Hewan yang punya belalai?",["Gajah","Kuda","Sapi"],0,"Gajah punya belalai."],
+["Es kalau dipanaskan jadi apa?",["Batu","Air","Pasir"],1,"Es mencair jadi air."],
+["10 - 4 = ?",["5","7","6"],2,"10 - 4 = 6."],
+["Kita melihat pakai apa?",["Telinga","Mata","Hidung"],1,"Mata untuk melihat."]];
+const app=document.getElementById('app');
+let list,i,skor,nyawa,nama;
+function el(tag,teks,kelas){const e=document.createElement(tag);e.textContent=teks;if(kelas)e.className=kelas;app.append(e);return e}
+function tombol(teks,aksi){const b=el('button',teks,'go');b.onclick=aksi}
+function awal(){app.innerHTML='';el('h1','Selamat datang!');el('p','Isi nama kamu dulu. Baca soal pelan-pelan, awas kejebak!');const inp=el('input','');inp.placeholder='Nama kamu';inp.setAttribute('aria-label','Nama kamu');tombol('Mulai main',()=>{const n=inp.value.trim().replace(/\s+/g,' ');if(!n){inp.placeholder='Isi nama dulu ya';inp.focus();return}nama=n;mulai()})}
+function mulai(){const khusus=['heaven','epen','pen','gani','heaven apdi saputra'].includes(nama.toLowerCase());list=khusus?S:['saparudin','udin','din'].includes(nama.toLowerCase())?M:[...Q].sort(()=>Math.random()-.5);i=0;skor=0;nyawa=khusus?2:3;soal()}
+function soal(){
+app.innerHTML='';const[t,p,benar,why]=list[i];
+const top=el('div','','top');top.innerHTML=`<span>Soal ${i+1}/${list.length}</span><span>${nyawa>3?'':'❤️'.repeat(nyawa)}</span>`;
+el('h2',t);
+const bs=p.map((x,n)=>{const b=el('button',x);b.onclick=()=>{
+bs.forEach(y=>y.disabled=true);const ok=benar<0||n===benar;(benar<0?b:bs[benar]).className='ok';
+if(ok)skor++;else{nyawa--;b.className='no';top.lastChild.textContent='❤️'.repeat(nyawa)}
+el('p',benar<0?['halah lu belum imo -_- penipu. imo dlu sana','imo dlu sana dasar poke... canda 😄'][n]:(ok?'Lolos! ':'Kejebak! ')+why);
+i++;const lanjut=nyawa&&i<list.length;tombol(lanjut?'Lanjut':'Soal khusus teman',lanjut?soal:ultah)};return b})}
+let teman;
+function ultah(){app.innerHTML='';el('h2','Soal khusus teman: kapan ultah Andi?');const inp=el('input','');inp.placeholder='Ketik tanggal, bulan, tahun';inp.setAttribute('aria-label','Jawaban');tombol('Jawab',()=>{if(!inp.value.trim()){inp.focus();return}const a=inp.value.toLowerCase().replace(/juni|june|jun/,' 6 ').split(/\D+/).filter(Boolean).map(Number).join(',');teman=['22,6,2010','22,6,10','22062010'].includes(a);if(teman)skor++;hasil()})}
+function hasil(){app.innerHTML='';el('h1',nyawa?'Tamat!':list===S?'Kalah put?? Wkwk':'Nyawa habis!');el('h2',teman?'Kamu temen sejati 😄':'Kmu bukan temen sejati 🗿');el('h2',`Skor ${nama}: ${skor} dari ${list.length+1}`);el('p',skor/list.length>.75?'Susah banget menjebak kamu.':skor/list.length>.4?'Lumayan, masih ada jebakan yang kena.':'Kamu gampang kejebak. Coba lagi!');tombol('Main lagi',mulai);tombol('Ganti nama',awal)}
+awal();
+</script>
+</body>
+</html>
